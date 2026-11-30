@@ -6,7 +6,7 @@ Equipo:
 - Gabriel Pérez Aguilar (202364686)
 - José Eduardo García Rojas (202361892)
 - Stefano Mijangos Martínez (202363738)
-- Luis Ángel Martínez González (202363322), mg202363322@alm.buap.mx
+- Luis Ángel Martínez González (202363322)
 
 Clasificación con una red neuronal (MLP de scikit-learn) de los grupos que identifica DBSCAN en `Dataset.csv` (13,611 granos, 16 variables). Semilla de todo el trabajo: **67**.
 
