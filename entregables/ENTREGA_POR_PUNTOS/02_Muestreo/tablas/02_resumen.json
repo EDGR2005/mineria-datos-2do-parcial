@@ -1,0 +1,34 @@
+{
+  "tamanos": {
+    "train": 9021,
+    "validation": 1934,
+    "test": 1934
+  },
+  "filas_predictores_compartidas": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "indices_compartidos": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "chi2": {
+    "estadistico": 0.0021,
+    "gl": 4,
+    "p_valor": 1.0
+  },
+  "ks_p_min": {
+    "train_val": 0.4989,
+    "train_test": 0.2895
+  },
+  "ks_max_estadistico": 0.0245,
+  "semilla": 67,
+  "proporciones": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "entrada": "/media/edu-gar/Disco Secundario/Home/Documentos/MineriaDeDatos/2doParcial/data/processed/dataset_limpio.csv"
+}

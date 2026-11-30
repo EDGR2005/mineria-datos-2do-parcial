@@ -1,0 +1,54 @@
+{
+  "semilla": 67,
+  "filas_originales": 13611,
+  "duplicados_eliminados": 68,
+  "filas_sin_duplicados": 13543,
+  "winsorizacion": {
+    "factor_iqr": 1.5,
+    "filas_con_algun_recorte": 3004,
+    "pct_filas": 22.18
+  },
+  "nivel1_componentes_pca": 4,
+  "nivel1": {
+    "eps": 1.1,
+    "min_samples": 60.0,
+    "n_clusters": 1.0,
+    "ruido_pct": 4.83,
+    "frac_max": 1.0,
+    "frac_min": 1.0,
+    "silhouette": NaN,
+    "davies_bouldin": NaN,
+    "calinski_harabasz": NaN
+  },
+  "ruido_global_eliminado": 654,
+  "nivel2_componentes_pca": 4,
+  "nivel2": {
+    "eps": 0.8,
+    "min_samples": 60.0,
+    "n_clusters": 3.0,
+    "ruido_pct": 32.9,
+    "frac_max": 0.769,
+    "frac_min": 0.0762,
+    "silhouette": 0.4642,
+    "davies_bouldin": 0.6655,
+    "calinski_harabasz": 5493.7
+  },
+  "filas_finales": 12889,
+  "distribucion_clases": {
+    "0": {
+      "n": 8143,
+      "nucleo": 6648,
+      "porcentaje": 63.18
+    },
+    "1": {
+      "n": 3295,
+      "nucleo": 1341,
+      "porcentaje": 25.56
+    },
+    "2": {
+      "n": 1451,
+      "nucleo": 659,
+      "porcentaje": 11.26
+    }
+  }
+}
