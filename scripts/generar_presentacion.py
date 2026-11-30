@@ -72,8 +72,8 @@ slide("DBSCAN nivel 1: ruido global",
       r"""\begin{columns}[T]\begin{column}{0.45\textwidth}
 \small
 \begin{itemize}
-\item Rejilla de $\varepsilon$ y MinPts, con silhouette, Davies-Bouldin, Calinski-Harabasz y \% de ruido.
-\item Criterio: ruido entre 2\% y 6\% y MinPts alto.
+\item Rejilla de 48 combinaciones de $\varepsilon$ y MinPts; en cada una se mide el \% de ruido y el número de clusters.
+\item Criterio: ruido entre 2\% y 6\% y MinPts alto. Con un solo cluster no hay silhouette, así que las métricas de calidad deciden en el nivel 2.
 \item Elegido: $\varepsilon=""" + f(N1['eps'], 1) + r"""$, MinPts $=""" + str(int(N1['min_samples'])) + r"""$.
 \item \textbf{""" + n(N_RUIDO) + r""" puntos (""" + pct(N1['ruido_pct']) + r""") eliminados.}
 \end{itemize}
