@@ -36,5 +36,5 @@ python src/entrenamiento.py        # rejilla de 576 configuraciones (~45 min con
 Los experimentos de la etapa 4 están en `notebooks/04_experimentos.ipynb` (se ejecuta después de `entrenamiento.py`).
 Para compilar el informe y la presentación: `pdflatex` (o `tectonic`) sobre los `.tex` de esta carpeta, con la carpeta `figuras/` al lado.
 
-## Pendiente
-- Enlace del video: **pendiente de agregar** (en `informe_segundo_parcial.tex` y `presentacion_video.tex`, macro `\EnlaceVideo`).
+## Video
+- Enlace: <https://drive.google.com/drive/folders/1V8KA3fb3Uox4wGAbj0ObNuDGY2T3KbIB?usp=drive_link>

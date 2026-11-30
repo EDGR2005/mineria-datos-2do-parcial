@@ -15,7 +15,8 @@ PRE = r"""\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
 \newcommand{\Asignatura}{Minería de datos}
 \newcommand{\Profesor}{Ivan Olmos Pineda}
 \newcommand{\FechaEntrega}{29 de noviembre de 2026}
-\newcommand{\EnlaceVideo}{Pendiente de agregar}
+\usepackage{url}
+\urldef{\EnlaceVideo}\url{https://drive.google.com/drive/folders/1V8KA3fb3Uox4wGAbj0ObNuDGY2T3KbIB?usp=drive_link}
 \usetheme{default}\usefonttheme{professionalfonts}
 \setbeamercolor{normal text}{fg=black,bg=white}
 \setbeamercolor{structure}{fg=black}
@@ -199,7 +200,7 @@ cuerpo += ("\\begin{frame}{Entregables y equipo}\n\\small\n\\begin{itemize}\n"
 
 # guion en markdown + conteo de palabras
 palabras = 0
-g = ("# Guion del video (máx. 3 minutos)\n\nEnlace del video: *pendiente de agregar*.\n\n"
+g = ("# Guion del video (máx. 3 minutos)\n\nEnlace del video: <https://drive.google.com/drive/folders/1V8KA3fb3Uox4wGAbj0ObNuDGY2T3KbIB?usp=drive_link>\n\n"
      "Narración a ritmo natural (≈ 150 palabras por minuto). Las diapositivas están en `presentacion_video.tex`. "
      "El reparto es una propuesta y se puede cambiar en `scripts/generar_presentacion.py` (diccionario `HABLA` y el último parámetro de cada `slide`).\n\n")
 for titulo, _, nota, t, quien in S:

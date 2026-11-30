@@ -3,7 +3,7 @@ Equipo: Gabriel Pérez Aguilar (202364686), José Eduardo García Rojas (2023618
 
 **Consigna.** Video de no más de 3 minutos que explique el proceso general, los resultados, las ventajas y las áreas de mejora, con un enlace para verlo.
 
-**Enlace del video: pendiente de agregar.**
+**Enlace del video:** <https://drive.google.com/drive/folders/1V8KA3fb3Uox4wGAbj0ObNuDGY2T3KbIB?usp=drive_link>
 
 ## Archivos
 - `presentacion_video.pdf` (11 diapositivas; fuente en `presentacion_video.tex`, con `figuras/`).

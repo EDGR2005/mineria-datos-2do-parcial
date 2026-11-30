@@ -128,9 +128,9 @@ PREAMBULO = r"""\documentclass[10pt,a4paper]{article}
 \newcommand{\Asignatura}{Minería de datos}
 \newcommand{\Profesor}{Ivan Olmos Pineda}
 \newcommand{\FechaEntrega}{29 de noviembre de 2026}
-\newcommand{\EnlaceVideo}{Pendiente de agregar}
 \usepackage[margin=2cm]{geometry}
 \usepackage[hidelinks]{hyperref}
+\urldef{\EnlaceVideo}\url{https://drive.google.com/drive/folders/1V8KA3fb3Uox4wGAbj0ObNuDGY2T3KbIB?usp=drive_link}
 \usepackage{fancyhdr}
 \pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0pt}

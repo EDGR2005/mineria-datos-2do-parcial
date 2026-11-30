@@ -1,6 +1,6 @@
 # Guion del video (máx. 3 minutos)
 
-Enlace del video: *pendiente de agregar*.
+Enlace del video: <https://drive.google.com/drive/folders/1V8KA3fb3Uox4wGAbj0ObNuDGY2T3KbIB?usp=drive_link>
 
 Narración a ritmo natural (≈ 150 palabras por minuto). Las diapositivas están en `presentacion_video.tex`. El reparto es una propuesta y se puede cambiar en `scripts/generar_presentacion.py` (diccionario `HABLA` y el último parámetro de cada `slide`).
 
