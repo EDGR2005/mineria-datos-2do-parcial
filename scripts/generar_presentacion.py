@@ -10,8 +10,8 @@ PRE = r"""\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
 \definecolor{negro}{HTML}{161616}
 \definecolor{grisclaro}{HTML}{EEEEEE}
 \definecolor{grismedio}{HTML}{D4D4D4}
-\newcommand{\NombreEquipo}{Jose Eduardo Garcia Rojas}
-\newcommand{\Matriculas}{202361892}
+\newcommand{\NombreEquipo}{Gabriel Pérez Aguilar, José Eduardo García Rojas, Stefano Mijangos Martínez y Luis Ángel Martínez González}
+\newcommand{\Matriculas}{202364686, 202361892, 202363738 y 202363322}
 \newcommand{\Asignatura}{Minería de datos}
 \newcommand{\Profesor}{Ivan Olmos Pineda}
 \newcommand{\FechaEntrega}{29 de noviembre de 2026}
@@ -28,7 +28,7 @@ PRE = r"""\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
 % Para ensayar con las notas de narración, descomenta la línea siguiente:
 % \setbeameroption{show notes}
 \title{Clasificación con RNA de los grupos de DBSCAN}
-\author{\NombreEquipo\\\Matriculas}
+\author{Gabriel Pérez Aguilar \and José Eduardo García Rojas \and Stefano Mijangos Martínez \and Luis Ángel Martínez González}
 \institute{BUAP\quad\Asignatura}
 \date{\FechaEntrega}
 \begin{document}
@@ -47,8 +47,8 @@ slide("Clasificación con RNA de los grupos de DBSCAN",
 {\huge\bfseries Una red neuronal que reproduce\\[2mm]los grupos que encuentra DBSCAN}\par\vspace{5mm}
 Base de """ + n(N_RAW) + r""" granos, 16 variables geométricas.\par\vspace{3mm}
 \small Preprocesamiento \quad Muestreo \quad Hiperparámetros \quad Experimentos
-\vfill\footnotesize \NombreEquipo\quad\Matriculas\\BUAP\quad\FechaEntrega""",
-      "Hola, soy Jose Eduardo García. Presento una red neuronal que clasifica los grupos que encuentra DBSCAN en una base de granos.",
+\vfill\footnotesize Gabriel Pérez Aguilar (202364686)\quad José Eduardo García Rojas (202361892)\\Stefano Mijangos Martínez (202363738)\quad Luis Ángel Martínez González (202363322)\\BUAP\quad\FechaEntrega""",
+      "Hola, somos Gabriel Pérez, José Eduardo García, Stefano Mijangos y Luis Ángel Martínez. Presentamos una red neuronal que clasifica los grupos que encuentra DBSCAN en una base de granos.",
       "0:00 a 0:08")
 
 slide("Los datos y el análisis exploratorio",
@@ -58,7 +58,7 @@ slide("Los datos y el análisis exploratorio",
              ["Escalas de $10^{-3}$ a $10^{5}$", "Estandarización"],
              [str(corr_n) + " pares con $|r|>0.95$", "PCA, 4 componentes"],
              ["22\\% de filas con atípicos (IQR)", "Winsorización y ruido con DBSCAN"]], pequena=False),
-      "Exploré los datos con ydata-profiling. Son trece mil seiscientos once granos con dieciséis medidas y sin clase. Encontré sesenta y ocho duplicados, escalas muy distintas, variables casi idénticas entre sí y valores extremos.",
+      "Exploramos los datos con ydata-profiling. Son trece mil seiscientos once granos con dieciséis medidas y sin clase. Encontramos sesenta y ocho duplicados, escalas muy distintas, variables casi idénticas entre sí y valores extremos.",
       "0:08 a 0:25")
 
 slide("Preprocesamiento",
@@ -67,7 +67,7 @@ slide("Preprocesamiento",
              ["Winsorización IQR 1.5", n(W['filas_con_algun_recorte']) + " filas con recortes, 0 eliminadas"],
              ["Espacio de DBSCAN", "Yeo-Johnson, estandarización y PCA (4 componentes, 96.6\\%)"]], pequena=False)
       + r"\vspace{2mm}\small Se recortan los valores extremos en lugar de borrar filas: borrar habría quitado el 22\% de la base.",
-      "Quité los duplicados y recorté los valores extremos con la regla del rango intercuartil, sin borrar ninguna fila. Después transformé los datos con Yeo-Johnson, estandaricé y reduje a cuatro componentes principales.",
+      "Quitamos los duplicados y recortamos los valores extremos con la regla del rango intercuartil, sin borrar ninguna fila. Después transformamos los datos con Yeo-Johnson, estandarizamos y reducimos a cuatro componentes principales.",
       "0:25 a 0:45")
 
 slide("DBSCAN nivel 1: ruido global",
@@ -82,7 +82,7 @@ slide("DBSCAN nivel 1: ruido global",
 \end{column}\begin{column}{0.55\textwidth}
 \centering\includegraphics[height=0.62\textheight]{figuras/01_ruido_global.png}
 \end{column}\end{columns}""",
-      "Con DBSCAN busqué el ruido global con una rejilla de épsilon y puntos mínimos. Elegí épsilon uno punto uno y sesenta puntos. Eliminé seiscientos cincuenta y cuatro puntos, el cuatro punto ocho por ciento.",
+      "Con DBSCAN buscamos el ruido global con una rejilla de épsilon y puntos mínimos. Elegimos épsilon uno punto uno y sesenta puntos. Eliminamos seiscientos cincuenta y cuatro puntos, el cuatro punto ocho por ciento.",
       "0:45 a 1:05")
 
 slide("DBSCAN nivel 2: grupos y clases",
@@ -98,7 +98,7 @@ slide("Muestreo estratificado",
       tabla(["Partición", "Filas", "Clase 0", "Clase 1", "Clase 2"],
             [[nom, n(len(d))] + [pct(100 * (d.clase == c).mean()) for c in (0, 1, 2)] for nom, d in (("Train 70\\%", tr), ("Validation 15\\%", va), ("Test 15\\%", te))], pequena=False)
       + r"\small Estrato: clase de DBSCAN. Semilla 67. Sin filas compartidas entre particiones; chi-cuadrada $p=" + f(r2['chi2']['p_valor'], 1) + r"$.",
-      "Dividí con muestreo aleatorio estratificado por clase: setenta por ciento para entrenar y quince y quince para validación y prueba. Cada partición conserva la proporción de clases y no comparten filas.",
+      "Dividimos con muestreo aleatorio estratificado por clase: setenta por ciento para entrenar y quince y quince para validación y prueba. Cada partición conserva la proporción de clases y no comparten filas.",
       "1:25 a 1:40")
 
 slide("Optimización de hiperparámetros",
@@ -107,7 +107,7 @@ slide("Optimización de hiperparámetros",
              ["LR / momentum", "0.001, 0.01, 0.05 / 0, 0.5, 0.9"],
              ["Épocas máximas / $\\alpha$ / activación", "50, 300 / $10^{-4}$, $10^{-2}$ / relu, tanh"]], pequena=False)
       + r"\small Rejilla de 576 configuraciones con validación cruzada de 5 folds sobre train. SGD con momentum de Nesterov y paro temprano. Métrica principal: F1 macro.",
-      "Para la red probé una rejilla de quinientas setenta y seis configuraciones con validación cruzada de cinco folds: capas, neuronas, tasa de aprendizaje, momentum, épocas y regularización. Usé descenso por gradiente con paro temprano y el F1 macro como métrica principal.",
+      "Para la red probamos una rejilla de quinientas setenta y seis configuraciones con validación cruzada de cinco folds: capas, neuronas, tasa de aprendizaje, momentum, épocas y regularización. Usamos descenso por gradiente con paro temprano y el F1 macro como métrica principal.",
       "1:40 a 2:00")
 
 slide("Experimentos y variación estadística",
@@ -117,7 +117,7 @@ slide("Experimentos y variación estadística",
              ["10 semillas (validation)", f(sem.f1_macro.mean()) + " $\\pm$ " + f(sem.f1_macro.std())],
              ["Brecha entrenamiento--validación", f(brecha_m2, 4)]], pequena=False)
       + r"\small Modelo elegido: MLP (32, 16, 8), tanh, LR 0.05, momentum 0.9. La variación del F1 macro es de unas 0.004.",
-      "Repetí la validación cruzada cinco veces. Los cinco mejores candidatos no difieren de forma significativa, así que elegí el más pequeño: tres capas de treinta y dos, dieciséis y ocho neuronas. El F1 macro varía unas cuatro milésimas y la brecha con entrenamiento es mínima, así que no hay sobreajuste.",
+      "Repetimos la validación cruzada cinco veces. Los cinco mejores candidatos no difieren de forma significativa, así que elegimos el más pequeño: tres capas de treinta y dos, dieciséis y ocho neuronas. El F1 macro varía unas cuatro milésimas y la brecha con entrenamiento es mínima, así que no hay sobreajuste.",
       "2:00 a 2:25")
 
 slide("Resultados en test",

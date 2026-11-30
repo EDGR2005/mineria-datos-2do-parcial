@@ -17,7 +17,7 @@ Usa estas instrucciones cuando se prepare o edite el informe técnico, reporte f
 ## Portada e identidad
 
 - Entrega la fuente en LaTeX editable y, si es parte de la solicitud y hay compilador disponible, el PDF correspondiente.
-- En la portada incluye: Benemérita Universidad Autónoma de Puebla, Facultad de Ciencias de la Computación, título del proyecto, número del parcial, materia **Minería de datos**, profesor **Ivan Olmos Pineda**, alumno **Jose Eduardo Garcia Rojas**, matrícula **202361892** y fecha.
+- En la portada incluye: Benemérita Universidad Autónoma de Puebla, Facultad de Ciencias de la Computación, título del proyecto, número del parcial, materia **Minería de datos**, profesor **Ivan Olmos Pineda**, integrantes del equipo (segundo parcial): **Gabriel Pérez Aguilar** (202364686), **José Eduardo García Rojas** (202361892), **Stefano Mijangos Martínez** (202363738) y **Luis Ángel Martínez González** (202363322, mg202363322@alm.buap.mx), y fecha.
 - Coloca el logo de la BUAP centrado como marca de agua tenue detrás del contenido. Reutiliza el recurso de logo ya disponible en el proyecto si es adecuado; conserva su atribución o procedencia documentada.
 - Mantén una portada sobria, centrada y legible. No uses el logo como elemento decorativo repetido en todas las páginas.
 
