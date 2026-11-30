@@ -1,0 +1,543 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[table]{xcolor}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,graphicx,tabularx,array,float,caption}
+\usepackage{tikz}
+\addto\captionsspanish{\renewcommand{\refname}{Bibliografía}}
+\definecolor{negro}{HTML}{161616}
+\definecolor{grisclaro}{HTML}{EEEEEE}
+\definecolor{grismedio}{HTML}{D4D4D4}
+\newcommand{\NombreEquipo}{Jose Eduardo Garcia Rojas}
+\newcommand{\Matriculas}{202361892}
+\newcommand{\Asignatura}{Minería de datos}
+\newcommand{\Profesor}{Ivan Olmos Pineda}
+\newcommand{\FechaEntrega}{29 de noviembre de 2026}
+\newcommand{\EnlaceVideo}{Pendiente de agregar}
+\usepackage[margin=2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{negro}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{negro}}{\thesubsection}{0.6em}{}
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{fancy}
+\begin{tikzpicture}[remember picture,overlay]
+\IfFileExists{figuras/buap_logo_oficial.jpg}{\node[opacity=0.075,inner sep=0pt] at (current page.center) {\includegraphics[width=15cm]{figuras/buap_logo_oficial.jpg}};}{}
+\end{tikzpicture}
+\begin{center}
+{\large\bfseries Benemérita Universidad Autónoma de Puebla}\par
+Facultad de Ciencias de la Computación
+\vspace{2cm}
+
+{\LARGE\bfseries Clasificación con una red neuronal\\[3mm]de los grupos identificados con DBSCAN}\par
+\vspace{7mm} {\large Segundo parcial}\par
+\vspace{2cm}
+{\large Materia: \Asignatura}\par\vspace{6mm}
+{\large Profesor: \Profesor}\par\vspace{6mm}
+{\large Alumno: \NombreEquipo}\par\vspace{6mm}
+{\large Matrícula: \Matriculas}\par
+\vfill
+Fecha: \FechaEntrega
+\end{center}
+\end{titlepage}
+\setcounter{page}{2}
+\section*{Descripción general}
+\textbf{Objetivo.} Construir un modelo de clasificación basado en una red neuronal (RNA) que modele el comportamiento de los grupos que identifica el algoritmo DBSCAN en la base de datos propuesta (\texttt{Dataset.csv}: 13,611 granos y 16 variables geométricas, sin columna de clase).\par
+\textbf{Resultado.} Se obtienen 3 clases con DBSCAN y un MLP (32, 16, 8) que las reproduce con F1 macro de 0.9944 y accuracy de 0.9969 en el conjunto de prueba. La variación estadística estimada del F1 macro es de aproximadamente 0.004. Estos valores miden la fidelidad con que la red reproduce la partición de DBSCAN, no la identificación de categorías externas (sección 6).\par
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Punto de la consigna & \color{white}\bfseries Peso & \color{white}\bfseries Evidencia (en el ZIP)\\
+1. Preprocesamiento con DBSCAN & 2.5 & \texttt{src/preprocesameinto.py} (alias de \texttt{preprocesamiento.py}); notebook 01\\
+2. Muestreo & 2.0 & \texttt{src/muestreo.py}; \texttt{train.csv}, \texttt{validation.csv}, \texttt{test.csv}; notebook 02\\
+3. Optimización de hiperparámetros & 2.0 & \texttt{src/entrenamiento.py}; notebook 03\\
+4. Experimentos y variación estadística & 2.5 & Notebook 04; tablas \texttt{reports/tables/04\_*.csv}\\
+5. Video (máx. 3 min) & 1.0 & Enlace en la sección 5; guion y presentación incluidos\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\textbf{Semilla.} Todo el trabajo usa la semilla 67. \textbf{Entorno.} Python 3.13, scikit-learn, pandas, SciPy, ydata-profiling.\par
+\textbf{Datos de partida.} Antes del preprocesamiento se hizo un análisis exploratorio con \texttt{ydata-profiling} (notebook 00, informe en \texttt{reports/eda\_raw.html}).
+\clearpage
+\section{Preprocesamiento con DBSCAN}
+\textbf{Objetivo.} Eliminar de la base los problemas que afectan al agrupamiento (duplicados, escalas dispares, redundancia, valores extremos y ruido) y asignar una clase a cada grupo que encuentra DBSCAN.
+\subsection{Diagnóstico inicial (EDA)}
+La base tiene 13,611 filas y 16 variables numéricas, sin valores nulos, infinitos ni ceros. Las relaciones geométricas son coherentes (área $\leq$ área convexa; eje menor $\leq$ eje mayor). Los problemas detectados fueron:
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Problema & \color{white}\bfseries Evidencia & \color{white}\bfseries Tratamiento\\
+Duplicados exactos & 68 filas repetidas & Se eliminan antes de dividir, para evitar fuga entre train y test.\\
+Escalas muy distintas & Área hasta $2.5\times10^{5}$; ShapeFactor2 $\approx 10^{-3}$ & Estandarización dentro del espacio de DBSCAN.\\
+Colinealidad & 15 pares con $|r|>0.95$ (Área--ConvexArea $r=0.9999$) & PCA al 95\% de varianza (4 componentes).\\
+Asimetría & Área 2.95; Solidity $-2.55$ (curtosis 12.8) & Yeo-Johnson antes de estandarizar.\\
+Valores extremos & Regla IQR: 3,004 filas (22.2\%) con algún valor atípico & Winsorización IQR 1.5; ruido global con DBSCAN.\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figuras/00_correlacion.png}
+\caption{Matriz de correlación de Pearson de las 16 variables (EDA).}
+\end{figure}
+\subsection{Duplicados y valores extremos}
+Se eliminaron 68 filas duplicadas (quedan 13,543). Para los valores extremos se usó \textbf{winsorización por IQR}: cada variable se recorta a $[Q_1-1.5\,\mathrm{IQR},\;Q_3+1.5\,\mathrm{IQR}]$ en lugar de eliminar filas. Borrar las filas marcadas habría descartado el 22\% de la base y, de forma desproporcionada, de los grupos menores (53\% del grupo 2). Se recortaron valores en 3,004 filas (22.2\%) y no se eliminó ninguna. La razón técnica es que la distancia euclidiana, que usa DBSCAN, es muy sensible a los atípicos (material de clase \emph{9 Clustering}). El costo es que se modifican valores reales de esas filas; los límites por variable están en \texttt{reports/tables/01\_winsorizacion\_iqr.csv}.
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Variable & \color{white}\bfseries Límite inferior & \color{white}\bfseries Límite superior & \color{white}\bfseries Recortes inf. & \color{white}\bfseries Recortes sup. & \color{white}\bfseries \% recortado\\
+Eccentricity & 0.5734 & 0.9515 & 833 & 0 & 6.15\\
+Solidity & 0.9792 & 0.9965 & 774 & 0 & 5.72\\
+ShapeFactor4 & 0.9875 & 1.0041 & 760 & 0 & 5.61\\
+MinorAxisLength & 113.8478 & 279.2840 & 0 & 567 & 4.19\\
+Area & -1366.7500 & 99031.2500 & 0 & 551 & 4.07\\
+ConvexArea & -1857.5000 & 100890.5000 & 0 & 549 & 4.05\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\emph{Se muestran las seis variables con más recortes.}\par
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/01_winsorizacion.png}
+\caption{Diagramas de caja de cuatro variables antes y después de la winsorización.}
+\end{figure}
+\subsection{Espacio de trabajo y métricas de calidad}
+DBSCAN se ejecuta sobre un espacio transformado: \textbf{Yeo-Johnson} (reduce la asimetría), \textbf{estandarización} (media 0, varianza 1) y \textbf{PCA} con 95\% de varianza (4 componentes, 96.6\%). Las transformaciones solo sirven para medir distancias; el archivo de salida conserva las 16 variables originales (winsorizadas).\par
+Parámetros de DBSCAN: $\varepsilon$ (radio de vecindad) y MinPts (puntos mínimos para formar una región densa). Para medir la calidad se usan las métricas que recomienda el material de clase:
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Métrica & \color{white}\bfseries Qué mide & \color{white}\bfseries Mejor valor\\
+Silhouette & Cohesión del grupo frente a su separación de los demás (rango $-1$ a 1) & Alto\\
+Davies-Bouldin & Dispersión interna frente a separación entre grupos & Bajo\\
+Calinski-Harabasz & Razón entre dispersión entre grupos y dentro de ellos & Alto\\
+Número de clusters & Grupos encontrados, sin contar ruido & Según el problema\\
+\% de ruido & Puntos que no pertenecen a ninguna región densa & Rango admitido\\
+\end{tabularx}
+\endgroup
+\par\medskip
+El silhouette y las demás métricas de grupos requieren al menos dos clusters; el silhouette se calcula sobre una muestra aleatoria de 5{,}000 puntos (semilla 67) para limitar el costo.
+\subsection{Nivel 1: detección de ruido global}
+Un punto es \textbf{ruido global} si no pertenece a ninguna región densa del conjunto completo. Se exploró una rejilla de $\varepsilon\in[0.5,1.6]$ (paso 0.1) y MinPts $\in\{10,15,30,60\}$. \textbf{Criterio de selección:} ruido entre 2\% y 6\% (limpiar sin vaciar la base), un cluster dominante (al menos 90\% de los puntos núcleo) y el MinPts más alto, porque estabiliza la estimación de densidad. Con los datos winsorizados DBSCAN produce un solo cluster en ese rango, y con un cluster el silhouette no está definido; por eso no puede ser el criterio de selección de este nivel.
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries $\varepsilon$ & \color{white}\bfseries MinPts & \color{white}\bfseries Clusters & \color{white}\bfseries \% ruido & \color{white}\bfseries Cluster mayor\\
+1.1 & 60 & 1 & 4.83 & 1.000\\
+1.2 & 60 & 1 & 2.53 & 1.000\\
+1.0 & 30 & 1 & 3.81 & 1.000\\
+1.1 & 30 & 1 & 2.00 & 1.000\\
+0.9 & 15 & 1 & 3.25 & 1.000\\
+0.8 & 10 & 1 & 4.28 & 1.000\\
+0.9 & 10 & 1 & 2.33 & 1.000\\
+\end{tabularx}
+\endgroup
+\par\medskip
+Configuración elegida: $\varepsilon=1.1$, MinPts $=60$. Se eliminaron \textbf{654 puntos (4.83\%)}. La gráfica k-distancia respalda el orden de magnitud del radio.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figuras/01_kdistancia_nivel1.png}
+\caption{Gráfica k-distancia con el $\varepsilon$ elegido (nivel 1).}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figuras/01_ruido_global.png}
+\caption{Ruido global detectado por DBSCAN, proyectado en las dos primeras componentes principales.}
+\end{figure}
+\subsection{Nivel 2: grupos y asignación de clase}
+Con el ruido eliminado se reajusta el espacio (Yeo-Johnson y PCA) sobre los 12,889 puntos limpios y se repite la rejilla con $\varepsilon\in[0.20,0.80]$ (paso 0.05) y MinPts $\in\{15,30,60,100\}$. \textbf{Criterio:} al menos 3 clusters, cada uno con $\geq 2\%$ de los puntos núcleo, y a lo sumo 35\% de puntos de baja densidad; entre las que cumplen se elige el mayor silhouette y, a igualdad, el menor Davies-Bouldin. \textbf{Cada cluster es una clase.}
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries $\varepsilon$ & \color{white}\bfseries MinPts & \color{white}\bfseries Clusters & \color{white}\bfseries \% baja densidad & \color{white}\bfseries Silhouette & \color{white}\bfseries Davies-Bouldin & \color{white}\bfseries Calinski-Harabasz\\
+0.80 & 60 & 3 & 32.90 & 0.4642 & 0.6655 & 5493.7\\
+\end{tabularx}
+\endgroup
+\par\medskip
+Se eligió $\varepsilon=0.8$ y MinPts $=60$: 3 clusters, silhouette 0.4642, Davies-Bouldin 0.6655 y Calinski-Harabasz 5493.7. DBSCAN deja 4,240 puntos (32.9\%) como baja densidad; para no perderlos se asignan al cluster del núcleo más cercano (vecino más cercano), y la columna \texttt{es\_nucleo} registra cuáles lo son. Estas métricas se calculan solo sobre los puntos núcleo, por lo que son optimistas respecto del conjunto completo.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/01_clases_dbscan.png}
+\caption{Clases obtenidas con DBSCAN en el nivel 2 (izquierda: puntos núcleo; derecha: todos los puntos).}
+\end{figure}
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Clase & \color{white}\bfseries Granos & \color{white}\bfseries Puntos núcleo & \color{white}\bfseries Porcentaje\\
+Clase 0 & 8,143 & 6,648 & 63.18\%\\
+Clase 1 & 3,295 & 1,341 & 25.56\%\\
+Clase 2 & 1,451 & 659 & 11.26\%\\
+Total & 12,889 & 8,648 & 100\%\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\textbf{Perfil de las clases} (media de variables originales winsorizadas). La clase 1 agrupa los granos de mayor tamaño, la clase 0 los más pequeños y redondeados, y la clase 2 los alargados:
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Variable & \color{white}\bfseries Clase 0 & \color{white}\bfseries Clase 1 & \color{white}\bfseries Clase 2\\
+Area & 38618.4 & 76485.3 & 54166.0\\
+Perimeter & 727.7 & 1098.3 & 926.7\\
+MajorAxisLength & 266.8 & 415.8 & 377.2\\
+AspectRation & 1.4578 & 1.6644 & 2.0353\\
+Eccentricity & 0.7155 & 0.7931 & 0.8725\\
+roundness & 0.9099 & 0.8290 & 0.7918\\
+Compactness & 0.8306 & 0.7743 & 0.6957\\
+ShapeFactor3 & 0.6917 & 0.6007 & 0.4843\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\textbf{Limitaciones.} Los rangos de ruido admitido, de tamaño mínimo de clase y de baja densidad son criterios propios y no valores de la consigna. El 33\% de los puntos recibe su clase por cercanía al núcleo. Las clases se obtienen sobre toda la base antes de dividir en train, validation y test, como pide la consigna. Implementación: \texttt{src/preprocesamiento.py} (con el alias \texttt{src/preprocesameinto.py}, nombre literal de la consigna) y notebook \texttt{01\_preprocesamiento.ipynb}.
+\clearpage
+\section{Muestreo estratificado}
+\textbf{Técnica.} Muestreo aleatorio estratificado sin reemplazo, con la clase de DBSCAN como estrato, que es la referencia que sugiere la consigna. Se eligió estratificado porque las clases están desbalanceadas (63\%, 26\% y 11\%): con muestreo simple, la proporción de la clase 2 en validation o test variaría por azar y volvería ruidosas las métricas por clase. El azar dentro de cada estrato evita seleccionar por el orden del archivo. Se hace en dos cortes (primero test, luego validation sobre el resto), cada uno estratificado.
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Aspecto & \color{white}\bfseries Decisión y justificación\\
+Población & \texttt{dataset\_limpio.csv}: 12,889 filas sin duplicados, sin ruido global y con extremos acotados.\\
+Proporciones & 70\% train, 15\% validation, 15\% test. Validation y test (1{,}934 filas) conservan 218 de la clase menor, suficiente para estimar métricas por clase.\\
+Semilla & 67, reproducible.\\
+Uso & Train: ajustar. Validation: comprobar. Test: informe final; no interviene en la selección.\\
+Fuga & Sin duplicados y verificación explícita de filas compartidas entre particiones: 0.\\
+Columnas & \texttt{clase} es la etiqueta; \texttt{es\_nucleo} es solo de auditoría y no es predictor.\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Partición & \color{white}\bfseries Filas & \color{white}\bfseries Clase 0 & \color{white}\bfseries Clase 1 & \color{white}\bfseries Clase 2\\
+train & 9,021 & 5,699 (63.17\%) & 2,307 (25.57\%) & 1,015 (11.25\%)\\
+validation & 1,934 & 1,222 (63.19\%) & 494 (25.54\%) & 218 (11.27\%)\\
+test & 1,934 & 1,222 (63.19\%) & 494 (25.54\%) & 218 (11.27\%)\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figuras/02_proporcion_clases.png}
+\caption{Proporción de clases en la base original y en cada partición.}
+\end{figure}
+\textbf{Verificaciones.} Prueba chi-cuadrada de homogeneidad de las clases entre particiones: $\chi^2=0.0021$, 4 grados de libertad, $p=1.00$ (no hay evidencia de diferencia). Prueba de Kolmogorov-Smirnov por variable (16 variables, train contra validation y train contra test, 32 pruebas): ninguna con $p<0.05$ (menor $p$ = 0.29) y KS máximo de 0.025. Implementación: \texttt{src/muestreo.py} y notebook \texttt{02\_muestreo.ipynb}.
+\clearpage
+\section{Optimización de hiperparámetros del MLP}
+\textbf{Modelo.} \texttt{Pipeline(StandardScaler, MLPClassifier)} de scikit-learn. El escalador se ajusta únicamente con las filas de entrenamiento de cada fold. Las entradas son las 16 variables geométricas.\par
+\textbf{Rejilla} (\texttt{GridSearchCV}, 576 configuraciones $\times$ 5 folds estratificados sobre train = 2{,}880 ajustes):
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Hiperparámetro & \color{white}\bfseries Valores & \color{white}\bfseries Justificación\\
+Capas y neuronas & (8), (16), (32), (64), (16,8), (32,16), (64,32), (32,16,8) & De 1 a 3 capas ocultas y de 8 a 64 neuronas: desde redes pequeñas hasta unos 3{,}300 parámetros para 9{,}021 filas.\\
+Tasa de aprendizaje (LR) & 0.001, 0.01, 0.05 & Tres órdenes de magnitud; es el parámetro que más afecta la convergencia con SGD.\\
+Momentum & 0, 0.5, 0.9 & Sin momento, moderado y alto. Solo existe con el solver SGD.\\
+Épocas máximas & 50, 300 & Tope de épocas; con paro temprano el entrenamiento suele terminar antes.\\
+$\alpha$ (regularización L2) & $10^{-4}$, $10^{-2}$ & Control directo del sobreajuste.\\
+Activación & relu, tanh & Dos opciones habituales.\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\textbf{Otros parámetros de scikit-learn y su justificación:}
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Parámetro & \color{white}\bfseries Valor & \color{white}\bfseries Motivo\\
+\texttt{solver} & sgd & Único solver con momentum y tasa de aprendizaje configurables.\\
+\texttt{nesterovs\_momentum} & True & Convergencia más estable.\\
+\texttt{learning\_rate} & constant & La LR es un hiperparámetro de la rejilla, no un calendario.\\
+\texttt{batch\_size} & auto (200) & Mini-lotes.\\
+\texttt{early\_stopping} & True & Detiene el entrenamiento cuando la validación interna no mejora: principal defensa contra el sobreajuste.\\
+\texttt{validation\_fraction} & 0.1 & Parte del fold reservada para el paro temprano.\\
+\texttt{n\_iter\_no\_change}, \texttt{tol} & 10, $10^{-4}$ & Paciencia y mejora mínima.\\
+\texttt{shuffle}, \texttt{random\_state} & True, 67 & Baraja cada época; reproducibilidad.\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\textbf{Métricas.} F1 macro (principal), accuracy y balanced accuracy. Con clases desbalanceadas, la accuracy sola es engañosa: un modelo que siempre predice la clase 0 tendría 63\%. El F1 macro promedia el F1 de las tres clases y cada una pesa igual.\par
+\textbf{Criterio de selección.} Regla de una desviación estándar: de las configuraciones cuyo F1 macro de validación cruzada está a menos de una desviación estándar de la mejor, se elige la de menor brecha entre el F1 de entrenamiento y el de validación; a igualdad, la de menos parámetros.
+\subsection{Resultados de la rejilla}
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Capas & \color{white}\bfseries LR & \color{white}\bfseries Mom. & \color{white}\bfseries $\alpha$ & \color{white}\bfseries Act. & \color{white}\bfseries F1 macro CV & \color{white}\bfseries Desv. & \color{white}\bfseries Brecha & \color{white}\bfseries Parámetros\\
+(64, 32) & 0.050 & 0.9 & 0.0001 & relu & 0.9893 & 0.0032 & 0.0022 & 3,267\\
+(32, 16, 8) & 0.050 & 0.9 & 0.01 & tanh & 0.9886 & 0.0033 & 0.0033 & 1,235\\
+(32, 16, 8) & 0.010 & 0.9 & 0.01 & tanh & 0.9878 & 0.0037 & 0.0016 & 1,235\\
+(32, 16, 8) & 0.010 & 0.9 & 0.0001 & tanh & 0.9878 & 0.0037 & 0.0016 & 1,235\\
+(32, 16, 8) & 0.050 & 0.9 & 0.0001 & tanh & 0.9873 & 0.0052 & 0.0031 & 1,235\\
+(64, 32) & 0.050 & 0.9 & 0.01 & relu & 0.9869 & 0.0030 & 0.0033 & 3,267\\
+(32, 16, 8) & 0.050 & 0.9 & 0.0001 & relu & 0.9869 & 0.0034 & 0.0027 & 1,235\\
+(64,) & 0.050 & 0.9 & 0.01 & relu & 0.9868 & 0.0047 & 0.0027 & 1,283\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\emph{Ocho mejores configuraciones distintas.} 224 de 576 configuraciones superan 0.98 de F1 macro. La brecha entre entrenamiento y validación cruzada es muy pequeña en toda la rejilla (media 0.0015, máxima 0.0046). Las dos más relevantes por su efecto son:
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Hiperparámetro & \color{white}\bfseries Valor & \color{white}\bfseries F1 macro CV medio\\
+LR & 0.001 & 0.9451\\
+LR & 0.01 & 0.9759\\
+LR & 0.05 & 0.9831\\
+Momentum & 0 & 0.9552\\
+Momentum & 0.5 & 0.9696\\
+Momentum & 0.9 & 0.9793\\
+$\alpha$ & 0.0001 & 0.9680\\
+$\alpha$ & 0.01 & 0.9680\\
+Activación & relu & 0.9669\\
+Activación & tanh & 0.9691\\
+Épocas máximas & 50 & 0.9641\\
+Épocas máximas & 300 & 0.9720\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/03_efecto_hiperparametros.png}
+\caption{Efecto de cada hiperparámetro en el F1 macro de validación cruzada (barra: promedio; línea: mínimo y máximo).}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figuras/03_generalizacion.png}
+\caption{Rendimiento frente a brecha de entrenamiento y validación en las 576 configuraciones.}
+\end{figure}
+\textbf{Interpretación.} La LR y el momentum son los hiperparámetros que más importan: con LR 0.001 y sin momento hay 12 configuraciones por debajo de 0.90 porque no convergen. $\alpha$ y la activación casi no influyen. El tope de épocas casi no cambia el mejor resultado: con paro temprano el entrenamiento termina hacia la época 21--34, por lo que 50 y 300 dan resultados idénticos en las mejores configuraciones. La mejor LR (0.05) está en el borde de la rejilla; una rejilla más fina podría mejorar décimas dentro del ruido estadístico. La mejor por F1 de validación cruzada es (64, 32), LR 0.05, momentum 0.9 (F1 0.9893); la regla de una desviación estándar seleccionó (32, 16, 8), tanh, LR 0.01 (F1 0.9878), con 62\% menos parámetros. La decisión final se toma en la sección 4. Implementación: \texttt{src/entrenamiento.py} y notebook \texttt{03\_entrenamiento.ipynb}.
+\clearpage
+\section{Experimentos y variación estadística}
+\textbf{Plan.} (1) Candidatos: las cinco mejores configuraciones distintas de la rejilla, incluida la de la regla de una desviación estándar. (2) Validación cruzada estratificada repetida (5 folds $\times$ 5 repeticiones = 25 medidas por modelo) sobre train. (3) Comparación estadística pareada. (4) Diagnóstico de sobreajuste. (5) Variación por inicialización y comprobación en validation. (6) Evaluación en test del modelo ya elegido. (7) Comparación con un clasificador de referencia.
+\subsection{Candidatos y validación cruzada repetida}
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Mod. & \color{white}\bfseries Capas & \color{white}\bfseries Act. & \color{white}\bfseries LR & \color{white}\bfseries Mom. & \color{white}\bfseries $\alpha$ & \color{white}\bfseries F1 macro & \color{white}\bfseries Desv. & \color{white}\bfseries IC 95\% & \color{white}\bfseries Accuracy\\
+M1 & (64, 32) & relu & 0.05 & 0.9 & 1e-4 & 0.9870 & 0.0048 & [0.9817, 0.9923] & 0.9918\\
+M2 & (32, 16, 8) & tanh & 0.05 & 0.9 & 1e-2 & 0.9873 & 0.0042 & [0.9827, 0.9919] & 0.9919\\
+M3 & (32, 16, 8) & tanh & 0.01 & 0.9 & 1e-2 & 0.9859 & 0.0042 & [0.9812, 0.9906] & 0.9912\\
+M4 & (32, 16, 8) & tanh & 0.01 & 0.9 & 1e-4 & 0.9859 & 0.0042 & [0.9812, 0.9906] & 0.9912\\
+M5 & (32, 16, 8) & tanh & 0.05 & 0.9 & 1e-4 & 0.9870 & 0.0047 & [0.9817, 0.9922] & 0.9917\\
+\end{tabularx}
+\endgroup
+\par\medskip
+La desviación estándar entre las 25 medidas estima la variación del modelo ante cambios en los datos de entrenamiento. Las medidas comparten filas y no son independientes, por lo que el intervalo de confianza usa la varianza corregida de Nadeau y Bengio: $(1/J+n_{prueba}/n_{entrenamiento})\,s^2$, con $J=25$ y $n_{prueba}/n_{entrenamiento}=1/4$.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figuras/04_boxplot_cv_repetida.png}
+\caption{F1 macro de los cinco candidatos en las 25 medidas de validación cruzada repetida.}
+\end{figure}
+\subsection{Comparación estadística y elección}
+Prueba $t$ pareada con varianza corregida de cada candidato contra el de mayor F1 medio (M2); las diferencias se calculan fold a fold, con las mismas particiones.
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Modelo & \color{white}\bfseries F1 macro medio & \color{white}\bfseries Dif. vs. M2 & \color{white}\bfseries $t$ & \color{white}\bfseries $p$ & \color{white}\bfseries Parámetros & \color{white}\bfseries Indistinguible\\
+M1 & 0.9870 & 0.0003 & 0.103 & 0.919 & 3,267 & Sí\\
+M2 & 0.9873 & -- & -- & -- & 1,235 & Sí\\
+M3 & 0.9859 & 0.0014 & 0.662 & 0.514 & 1,235 & Sí\\
+M4 & 0.9859 & 0.0014 & 0.643 & 0.526 & 1,235 & Sí\\
+M5 & 0.9870 & 0.0003 & 0.360 & 0.722 & 1,235 & Sí\\
+\end{tabularx}
+\endgroup
+\par\medskip
+Ninguna diferencia es significativa (menor $p=0.51$), así que los cinco son equivalentes en rendimiento. Se elige entre ellos el de menos parámetros y, entre los de 1{,}235, el de mayor F1 medio: \textbf{M2}, MLP con capas (32, 16, 8), activación tanh, LR 0.05, momentum 0.9, $\alpha=10^{-2}$ y paro temprano (1{,}235 parámetros). Se guarda en \texttt{models/mlp\_final.joblib}. Esta elección usa solo train.
+\subsection{Diagnóstico de sobreajuste}
+Tres evidencias complementarias. (a) \textbf{Curva de aprendizaje:} la brecha entre el F1 de entrenamiento y el de validación cruzada baja de 0.012 con 721 filas a 0.005 con 7,216, y el F1 de validación se estabiliza en torno a 0.986--0.989. (b) \textbf{Curvas por época:} la pérdida de entrenamiento baja y la validación interna se estabiliza; el paro temprano detiene el entrenamiento a las 34 épocas. (c) \textbf{Brecha:} 0.0029 entre entrenamiento y validación cruzada para M2.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{figuras/04_curva_aprendizaje.png}
+\caption{Curva de aprendizaje del modelo M2 (F1 macro frente al número de filas de entrenamiento).}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/04_curvas_epoca.png}
+\caption{Pérdida de entrenamiento y puntuación de validación interna por época (M2).}
+\end{figure}
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Filas de entrenamiento & \color{white}\bfseries F1 entrenamiento & \color{white}\bfseries F1 validación cruzada & \color{white}\bfseries Brecha\\
+721 & 0.9733 & 0.9612 $\pm$ 0.0091 & 0.0121\\
+1,649 & 0.9827 & 0.9739 $\pm$ 0.0092 & 0.0088\\
+2,577 & 0.9871 & 0.9809 $\pm$ 0.0061 & 0.0062\\
+3,504 & 0.9905 & 0.9837 $\pm$ 0.0047 & 0.0068\\
+4,432 & 0.9925 & 0.9865 $\pm$ 0.0030 & 0.0060\\
+5,360 & 0.9897 & 0.9858 $\pm$ 0.0044 & 0.0040\\
+6,288 & 0.9900 & 0.9886 $\pm$ 0.0021 & 0.0014\\
+7,216 & 0.9911 & 0.9862 $\pm$ 0.0028 & 0.0050\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\subsection{Variación por inicialización}
+La red parte de pesos aleatorios, así que dos entrenamientos con distinta semilla dan modelos ligeramente distintos. Se entrenó M2 con 10 semillas (67 a 76) sobre train y se midió en validation:
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Estadístico & \color{white}\bfseries F1 macro & \color{white}\bfseries Accuracy & \color{white}\bfseries Balanced accuracy\\
+Media & 0.9838 & 0.9897 & 0.9857\\
+Desviación estándar & 0.0035 & 0.0019 & 0.0029\\
+Mínimo & 0.9783 & 0.9871 & 0.9795\\
+Máximo & 0.9889 & 0.9928 & 0.9886\\
+\end{tabularx}
+\endgroup
+\par\medskip
+La variación por la semilla (desviación estándar $\approx 0.0035$) es del mismo orden que la variación por los datos de entrenamiento (0.0042). Por eso las diferencias entre los cinco candidatos (hasta 0.0014) no son concluyentes.
+\subsection{Evaluación en test}
+M2 se entrena con train (semilla 67) y se evalúa en test. Los intervalos son percentiles de 2{,}000 remuestreos bootstrap de las 1{,}934 filas de test. El conjunto de prueba no intervino en la selección del modelo.
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Métrica & \color{white}\bfseries Valor & \color{white}\bfseries IC 95\% bootstrap\\
+F1 macro & 0.9944 & [0.9890, 0.9984]\\
+Accuracy & 0.9969 & [0.9943, 0.9990]\\
+Balanced accuracy & 0.9921 & [0.9846, 0.9982]\\
+F1 micro / ponderado & 0.9969 / 0.9969 & --\\
+AUC ROC macro (uno-contra-resto) & 0.99997 & --\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Clase & \color{white}\bfseries Precisión & \color{white}\bfseries Recall & \color{white}\bfseries F1 & \color{white}\bfseries Soporte & \color{white}\bfseries AUC\\
+Clase 0 & 0.9984 & 0.9992 & 0.9988 & 1,222 & 0.99998\\
+Clase 1 & 0.9920 & 1.0000 & 0.9960 & 494 & 0.99998\\
+Clase 2 & 1.0000 & 0.9771 & 0.9884 & 218 & 0.99996\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/04_matriz_confusion_roc_test.png}
+\caption{Matriz de confusión (conteos y porcentaje por fila) y curvas ROC uno-contra-resto en test; el último panel es un acercamiento.}
+\end{figure}
+Los 1{,}934 granos de test dejan 6 errores: 5 de la clase 2 (recall 97.7\%) y 1 de la clase 0. \textbf{Referencia:} un clasificador que siempre predice la clase mayoritaria obtiene F1 macro 0.2581, accuracy 0.6319 y balanced accuracy 0.3333.
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Fuente de variación & \color{white}\bfseries Desv. estándar del F1 macro & \color{white}\bfseries Cómo se midió\\
+Datos de entrenamiento & 0.0042 & 25 medidas, CV 5$\times$5 (train)\\
+Inicialización de pesos & 0.0035 & 10 semillas, validation\\
+Muestra de test & 0.0023 & Bootstrap, 2{,}000 remuestreos (test)\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\section{Video}
+Video de máximo 3 minutos sobre el proceso, los resultados, las ventajas y las áreas de mejora. Enlace: \textbf{\EnlaceVideo}. La presentación (\texttt{presentacion\_video.tex}) y el guion de narración (\texttt{guion\_video.md}) se incluyen en el ZIP.
+\section{Interpretación del desempeño y límites}
+El F1 macro de 0.9944 en test y de 0.9873 en validación cruzada es alto, y conviene interpretarlo con cuidado:
+\begin{itemize}
+\item \textbf{Las clases no son una categoría externa.} Las generó DBSCAN con las mismas 16 variables que recibe la red, por lo que la red reproduce una partición que ya existe en los datos.
+\item \textbf{Los modelos simples casi igualan a la red.} En test, una regresión logística obtiene F1 macro 0.9877 y un clasificador de 5 vecinos 0.9813, frente a 0.9944 del MLP. Estas referencias se calcularon como diagnóstico después de fijar el modelo y no se usaron para elegirlo.
+\item \textbf{No hay fuga de información.} Con las etiquetas de entrenamiento barajadas, la misma red obtiene F1 macro 0.2721 y accuracy 0.6365 en test, el valor esperado por azar. Las columnas \texttt{clase} y \texttt{es\_nucleo} no son predictores.
+\item \textbf{Los errores están en la frontera.} Los 1{,}286 granos núcleo de test se predicen sin error; los 6 errores están entre los 648 asignados por cercanía.
+\item \textbf{El resultado de test está en la parte alta del rango.} Supera la media de la validación cruzada y las 10 semillas en validation. Es una muestra de 1{,}934 filas con 218 de la clase 2; la mejor estimación del rendimiento esperado es la de validación cruzada y validation (0.984--0.987).
+\item \textbf{Procedimiento.} DBSCAN se ajustó con todos los datos antes de dividir, como pide la consigna, por lo que las etiquetas de test dependen de su propia densidad. Además, el notebook de experimentos se ejecutó varias veces mientras se corregían figuras; el modelo y su resultado en test no cambiaron entre ejecuciones.
+\end{itemize}
+\section{Conclusión}
+Se construyó un flujo reproducible (semilla 67) que limpia la base (68 duplicados, valores extremos acotados, 654 puntos de ruido global), obtiene 3 clases con DBSCAN, las divide con muestreo estratificado y entrena un MLP (32, 16, 8) elegido entre cinco candidatos estadísticamente equivalentes. El modelo alcanza F1 macro de 0.9944 en test con una variación estimada de unas 0.004, sin señales de sobreajuste. Las principales limitaciones son que las clases son producto de DBSCAN sobre las mismas variables, que el 33\% de los granos se etiquetó por cercanía al núcleo y que los criterios de ruido y de tamaño de clase son decisiones propias. Un trabajo posterior debería validar las clases con una etiqueta externa y estudiar la estabilidad de DBSCAN ante cambios de $\varepsilon$ y MinPts.
+
+\begin{thebibliography}{9}
+\bibitem{consigna} BUAP-FCC. \emph{2.º parcial: consigna} (\texttt{docs/2o parcial.pdf}), Minería de datos, 2026.
+\bibitem{clust} Olmos Pineda, I. \emph{9 Clustering} (\texttt{docs/9 Clustering.pdf}), material de clase, Minería de datos.
+\bibitem{dbscan} Ester, M., Kriegel, H.-P., Sander, J. y Xu, X. A density-based algorithm for discovering clusters in large spatial databases with noise. \emph{Proc. KDD-96}, pp. 226--231, 1996.
+\bibitem{silh} Rousseeuw, P. J. Silhouettes: a graphical aid to the interpretation and validation of cluster analysis. \emph{J. Comput. Appl. Math.} 20:53--65, 1987.
+\bibitem{yj} Yeo, I.-K. y Johnson, R. A. A new family of power transformations to improve normality or symmetry. \emph{Biometrika} 87(4):954--959, 2000.
+\bibitem{nb} Nadeau, C. y Bengio, Y. Inference for the generalization error. \emph{Machine Learning} 52:239--281, 2003.
+\bibitem{sk} Pedregosa, F. et al. Scikit-learn: machine learning in Python. \emph{J. Mach. Learn. Res.} 12:2825--2830, 2011.
+\bibitem{skdoc} scikit-learn: documentación de \texttt{DBSCAN}, \texttt{MLPClassifier}, \texttt{GridSearchCV} y \texttt{RepeatedStratifiedKFold}. \url{https://scikit-learn.org/stable/}
+\bibitem{ydata} ydata-profiling: documentación. \url{https://docs.profiling.ydata.ai/}
+\bibitem{logo} Dirección de Comunicación Institucional, BUAP. Logotipo oficial. \url{https://comunicacion.buap.mx/}
+\end{thebibliography}
+\end{document}

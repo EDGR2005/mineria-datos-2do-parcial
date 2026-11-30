@@ -1,0 +1,17 @@
+,limite_inferior,limite_superior,recortados_inf,recortados_sup,pct_recortado
+Area,-1366.75,99031.25,0,551,4.07
+Perimeter,292.3552,1388.0213,0,500,3.69
+MajorAxisLength,68.2483,561.151,0,379,2.8
+MinorAxisLength,113.8478,279.284,0,567,4.19
+AspectRation,1.0208,2.1138,0,485,3.58
+Eccentricity,0.5734,0.9515,833,0,6.15
+ConvexArea,-1857.5,100890.5,0,549,4.05
+EquivDiameter,117.9927,376.501,0,526,3.88
+Extent,0.6166,0.889,271,0,2.0
+Solidity,0.9792,0.9965,774,0,5.72
+roundness,0.708,1.0425,98,0,0.72
+Compactness,0.6564,0.9413,27,97,0.92
+ShapeFactor1,0.0038,0.0093,510,23,3.94
+ShapeFactor2,-0.0004,0.0037,0,0,0.0
+ShapeFactor3,0.4118,0.8671,1,201,1.49
+ShapeFactor4,0.9875,1.0041,760,0,5.61
