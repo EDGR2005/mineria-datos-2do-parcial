@@ -33,11 +33,13 @@
 \vspace{3mm}
 {\huge\bfseries Una red neuronal que reproduce\\[2mm]los grupos que encuentra DBSCAN}\par
 \vfill\footnotesize Gabriel Pérez Aguilar (202364686)\quad José Eduardo García Rojas (202361892)\\Stefano Mijangos Martínez (202363738)\quad Luis Ángel Martínez González (202363322)\\BUAP\quad\FechaEntrega
-\note{0:00 a 0:08. Hola, somos Gabriel Pérez, José Eduardo García, Stefano Mijangos y Luis Ángel Martínez. Presentamos una red neuronal que clasifica los grupos que encuentra DBSCAN en una base de granos.}
+\vfill\raggedleft{\tiny Presenta: Gabriel Pérez Aguilar}
+\note{0:00 a 0:08 (Gabriel Pérez Aguilar). Hola, somos Gabriel Pérez, José Eduardo García, Stefano Mijangos y Luis Ángel Martínez. Presentamos una red neuronal que clasifica los grupos que encuentra DBSCAN en una base de granos.}
 \end{frame}
 \begin{frame}{Los datos y el análisis exploratorio}
-\par\smallskip
+\begin{columns}[T]\begin{column}{0.52\textwidth}\par\smallskip
 \begingroup
+\small
 \renewcommand{\arraystretch}{1.25}
 \setlength{\tabcolsep}{4pt}
 \rowcolors{2}{grisclaro}{grismedio}
@@ -51,12 +53,14 @@ Escalas de $10^{-3}$ a $10^{5}$ & Estandarización\\
 \end{tabularx}
 \endgroup
 \par\medskip
-
-\note{0:08 a 0:25. Exploramos los datos con ydata-profiling. Son trece mil seiscientos once granos con dieciséis medidas y sin clase. Encontramos sesenta y ocho duplicados, escalas muy distintas, variables casi idénticas entre sí y valores extremos.}
+\small Sin nulos ni ceros; las fórmulas geométricas son coherentes. Herramientas: \texttt{ydata-profiling}, histogramas, boxplots y correlación.\end{column}\begin{column}{0.48\textwidth}\centering\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figuras/00_correlacion.png}\par\footnotesize Correlación de Pearson entre las 16 variables.\end{column}\end{columns}
+\vfill\raggedleft{\tiny Presenta: Gabriel Pérez Aguilar}
+\note{0:08 a 0:25 (Gabriel Pérez Aguilar). Exploramos los datos con ydata-profiling. Son trece mil seiscientos once granos con dieciséis medidas y sin clase. Encontramos sesenta y ocho duplicados, escalas muy distintas, variables casi idénticas entre sí y valores extremos.}
 \end{frame}
 \begin{frame}{Preprocesamiento}
-\par\smallskip
+\begin{columns}[T]\begin{column}{0.5\textwidth}\par\smallskip
 \begingroup
+\small
 \renewcommand{\arraystretch}{1.25}
 \setlength{\tabcolsep}{4pt}
 \rowcolors{2}{grisclaro}{grismedio}
@@ -68,51 +72,67 @@ Espacio de DBSCAN & Yeo-Johnson, estandarización y PCA (4 componentes, 96.6\%)\
 \end{tabularx}
 \endgroup
 \par\medskip
-\vspace{2mm}\small Se recortan los valores extremos en lugar de borrar filas: borrar habría quitado el 22\% de la base.
-\note{0:25 a 0:45. Quitamos los duplicados y recortamos los valores extremos con la regla del rango intercuartil, sin borrar ninguna fila. Después transformamos los datos con Yeo-Johnson, estandarizamos y reducimos a cuatro componentes principales.}
+\small Cada variable se recorta a $[Q_1-1.5\,\mathrm{IQR},\;Q_3+1.5\,\mathrm{IQR}]$. Se recortan los extremos en lugar de borrar filas: borrar habría quitado el 22\% de la base.\end{column}\begin{column}{0.5\textwidth}\centering\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figuras/01_winsorizacion.png}\par\footnotesize Cuatro variables antes y después de recortar.\end{column}\end{columns}
+\vfill\raggedleft{\tiny Presenta: Gabriel Pérez Aguilar}
+\note{0:25 a 0:45 (Gabriel Pérez Aguilar). Quitamos los duplicados y recortamos los valores extremos con la regla del rango intercuartil, sin borrar ninguna fila. Después transformamos los datos con Yeo-Johnson, estandarizamos y reducimos a cuatro componentes principales.}
 \end{frame}
 \begin{frame}{DBSCAN nivel 1: ruido global}
-\begin{columns}[T]\begin{column}{0.45\textwidth}
-\small
+\begin{columns}[T]\begin{column}{0.45\textwidth}\small
 \begin{itemize}
 \item Rejilla de 48 combinaciones de $\varepsilon$ y MinPts; en cada una se mide el \% de ruido y el número de clusters.
 \item Criterio: ruido entre 2\% y 6\% y MinPts alto. Con un solo cluster no hay silhouette, así que las métricas de calidad deciden en el nivel 2.
 \item Elegido: $\varepsilon=1.1$, MinPts $=60$.
 \item \textbf{654 puntos (4.83\%) eliminados.}
-\end{itemize}
-\end{column}\begin{column}{0.55\textwidth}
-\centering\includegraphics[height=0.62\textheight]{figuras/01_ruido_global.png}
-\end{column}\end{columns}
-\note{0:45 a 1:05. Con DBSCAN buscamos el ruido global con una rejilla de épsilon y puntos mínimos. Elegimos épsilon uno punto uno y sesenta puntos. Eliminamos seiscientos cincuenta y cuatro puntos, el cuatro punto ocho por ciento.}
+\end{itemize}\end{column}\begin{column}{0.55\textwidth}\centering\includegraphics[width=\linewidth,height=0.64\textheight,keepaspectratio]{figuras/01_ruido_global.png}\end{column}\end{columns}
+\vfill\raggedleft{\tiny Presenta: José Eduardo García Rojas}
+\note{0:45 a 1:05 (José Eduardo García Rojas). Con DBSCAN buscamos el ruido global con una rejilla de épsilon y puntos mínimos. Elegimos épsilon uno punto uno y sesenta puntos. Eliminamos seiscientos cincuenta y cuatro puntos, el cuatro punto ocho por ciento.}
 \end{frame}
 \begin{frame}{DBSCAN nivel 2: grupos y clases}
-\centering\includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{figuras/01_clases_dbscan.png}\par\vspace{2mm}
-\raggedright
-$\varepsilon=0.8$, MinPts $=60$: \textbf{3 grupos}. Silhouette 0.464, Davies-Bouldin 0.665.\\
-Clase 0: pequeños y redondeados \quad Clase 1: grandes \quad Clase 2: alargados.\\
-\small 33\% de los puntos son de baja densidad y se asignan al núcleo más cercano.
-\note{1:05 a 1:25. Con los datos limpios, DBSCAN con épsilon cero punto ocho encontró tres grupos, con silhouette de cero punto cuarenta y seis. Cada grupo es una clase: granos pequeños, grandes y alargados.}
+\centering\includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{figuras/01_clases_dbscan.png}\par\vspace{1mm}\raggedright\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Clase & \color{white}\bfseries Granos & \color{white}\bfseries \% & \color{white}\bfseries Área media & \color{white}\bfseries Razón de aspecto & \color{white}\bfseries Interpretación\\
+Clase 0 & 8,143 & 63.2 & 38,618 & 1.46 & Pequeños, redondeados\\
+Clase 1 & 3,295 & 25.6 & 76,485 & 1.66 & Grandes\\
+Clase 2 & 1,451 & 11.3 & 54,166 & 2.04 & Alargados\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\footnotesize $\varepsilon=0.8$, MinPts $=60$: 3 grupos; silhouette 0.464, Davies-Bouldin 0.665, Calinski-Harabasz 5494. 33\% de los puntos son de baja densidad y se asignan al núcleo más cercano.
+\vfill\raggedleft{\tiny Presenta: José Eduardo García Rojas}
+\note{1:05 a 1:25 (José Eduardo García Rojas). Con los datos limpios, DBSCAN con épsilon cero punto ocho encontró tres grupos, con silhouette de cero punto cuarenta y seis. Cada grupo es una clase: granos pequeños, grandes y alargados.}
 \end{frame}
 \begin{frame}{Muestreo estratificado}
-\par\smallskip
+\begin{columns}[T]\begin{column}{0.55\textwidth}\par\smallskip
 \begingroup
+\small
 \renewcommand{\arraystretch}{1.25}
 \setlength{\tabcolsep}{4pt}
 \rowcolors{2}{grisclaro}{grismedio}
 \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
 \rowcolor{negro} \color{white}\bfseries Partición & \color{white}\bfseries Filas & \color{white}\bfseries Clase 0 & \color{white}\bfseries Clase 1 & \color{white}\bfseries Clase 2\\
-Train 70\% & 9,021 & 63.17\% & 25.57\% & 11.25\%\\
-Validation 15\% & 1,934 & 63.19\% & 25.54\% & 11.27\%\\
-Test 15\% & 1,934 & 63.19\% & 25.54\% & 11.27\%\\
+Train & 9,021 & 63.2\% & 25.6\% & 11.3\%\\
+Valid. & 1,934 & 63.2\% & 25.5\% & 11.3\%\\
+Test & 1,934 & 63.2\% & 25.5\% & 11.3\%\\
 \end{tabularx}
 \endgroup
 \par\medskip
-\small Estrato: clase de DBSCAN. Semilla 67. Sin filas compartidas entre particiones; chi-cuadrada $p=1.0$.
-\note{1:25 a 1:40. Dividimos con muestreo aleatorio estratificado por clase: setenta por ciento para entrenar y quince y quince para validación y prueba. Cada partición conserva la proporción de clases y no comparten filas.}
+\small
+\begin{itemize}
+\item Aleatorio estratificado sin reemplazo; estrato: clase de DBSCAN; semilla 67; 0 filas compartidas.
+\item Chi-cuadrada $p=1.0$ y Kolmogorov-Smirnov (32 pruebas, ninguna con $p<0.05$): particiones equivalentes.
+\end{itemize}\end{column}\begin{column}{0.44999999999999996\textwidth}\centering\includegraphics[width=\linewidth,height=0.55\textheight,keepaspectratio]{figuras/02_proporcion_clases.png}\end{column}\end{columns}
+\vfill\raggedleft{\tiny Presenta: Stefano Mijangos Martínez}
+\note{1:25 a 1:40 (Stefano Mijangos Martínez). Dividimos con muestreo aleatorio estratificado por clase: setenta por ciento para entrenar y quince y quince para validación y prueba. Cada partición conserva la proporción de clases y no comparten filas.}
 \end{frame}
 \begin{frame}{Optimización de hiperparámetros}
-\par\smallskip
+\begin{columns}[T]\begin{column}{0.55\textwidth}\par\smallskip
 \begingroup
+\small
 \renewcommand{\arraystretch}{1.25}
 \setlength{\tabcolsep}{4pt}
 \rowcolors{2}{grisclaro}{grismedio}
@@ -120,16 +140,18 @@ Test 15\% & 1,934 & 63.19\% & 25.54\% & 11.27\%\\
 \rowcolor{negro} \color{white}\bfseries Hiperparámetro & \color{white}\bfseries Valores\\
 Capas y neuronas & 8 arquitecturas, de (8) a (64,32) y (32,16,8)\\
 LR / momentum & 0.001, 0.01, 0.05 / 0, 0.5, 0.9\\
-Épocas máximas / $\alpha$ / activación & 50, 300 / $10^{-4}$, $10^{-2}$ / relu, tanh\\
+Épocas máx. / $\alpha$ / activación & 50, 300 / $10^{-4}$, $10^{-2}$ / relu, tanh\\
 \end{tabularx}
 \endgroup
 \par\medskip
-\small Rejilla de 576 configuraciones con validación cruzada de 5 folds sobre train. SGD con momentum de Nesterov y paro temprano. Métrica principal: F1 macro.
-\note{1:40 a 2:00. Para la red probamos una rejilla de quinientas setenta y seis configuraciones con validación cruzada de cinco folds: capas, neuronas, tasa de aprendizaje, momentum, épocas y regularización. Usamos descenso por gradiente con paro temprano y el F1 macro como métrica principal.}
+\small 576 configuraciones, validación cruzada de 5 folds sobre train (2{,}880 ajustes). SGD con momentum de Nesterov y paro temprano. Métrica principal: F1 macro. La LR y el momentum son lo que más pesa.\end{column}\begin{column}{0.44999999999999996\textwidth}\centering\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figuras/03_lr_momentum.png}\par\footnotesize F1 macro medio según LR y momentum.\end{column}\end{columns}
+\vfill\raggedleft{\tiny Presenta: Stefano Mijangos Martínez}
+\note{1:40 a 2:00 (Stefano Mijangos Martínez). Para la red probamos una rejilla de quinientas setenta y seis configuraciones con validación cruzada de cinco folds: capas, neuronas, tasa de aprendizaje, momentum, épocas y regularización. Usamos descenso por gradiente con paro temprano y el F1 macro como métrica principal.}
 \end{frame}
 \begin{frame}{Experimentos y variación estadística}
-\par\smallskip
+\begin{columns}[T]\begin{column}{0.52\textwidth}\par\smallskip
 \begingroup
+\small
 \renewcommand{\arraystretch}{1.25}
 \setlength{\tabcolsep}{4pt}
 \rowcolors{2}{grisclaro}{grismedio}
@@ -142,15 +164,28 @@ Brecha entrenamiento--validación & 0.0029\\
 \end{tabularx}
 \endgroup
 \par\medskip
-\small Modelo elegido: MLP (32, 16, 8), tanh, LR 0.05, momentum 0.9. La variación del F1 macro es de unas 0.004.
-\note{2:00 a 2:25. Repetimos la validación cruzada cinco veces. Los cinco mejores candidatos no difieren de forma significativa, así que elegimos el más pequeño: tres capas de treinta y dos, dieciséis y ocho neuronas. El F1 macro varía unas cuatro milésimas y la brecha con entrenamiento es mínima, así que no hay sobreajuste.}
+\small Modelo elegido: MLP (32, 16, 8), tanh, LR 0.05, momentum 0.9, 1{,}235 parámetros. La variación del F1 macro es de unas 0.004.\end{column}\begin{column}{0.48\textwidth}\centering\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figuras/04_curva_aprendizaje.png}\par\footnotesize Curva de aprendizaje: la brecha se cierra al crecer los datos.\end{column}\end{columns}
+\vfill\raggedleft{\tiny Presenta: Stefano Mijangos Martínez}
+\note{2:00 a 2:25 (Stefano Mijangos Martínez). Repetimos la validación cruzada cinco veces. Los cinco mejores candidatos no difieren de forma significativa, así que elegimos el más pequeño: tres capas de treinta y dos, dieciséis y ocho neuronas. El F1 macro varía unas cuatro milésimas y la brecha con entrenamiento es mínima, así que no hay sobreajuste.}
 \end{frame}
 \begin{frame}{Resultados en test}
-\centering\includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{figuras/04_matriz_confusion_roc_test.png}\par\vspace{3mm}
-\raggedright
-F1 macro \textbf{0.9944}\quad Accuracy \textbf{0.9969}\quad AUC macro 0.99997\\
-6 errores en 1{,}934 granos\quad Referencia (clase mayoritaria): F1 macro 0.258.
-\note{2:25 a 2:40. En prueba, la red obtiene F1 macro de cero punto novecientos noventa y cuatro, con seis errores en mil novecientos treinta y cuatro granos. Un modelo que siempre predice la clase mayoritaria obtiene cero punto veintiséis.}
+\centering\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{figuras/04_matriz_confusion_roc_test.png}\par\vspace{1mm}\raggedright\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Clase & \color{white}\bfseries Precisión & \color{white}\bfseries Recall & \color{white}\bfseries F1\\
+Clase 0 & 0.9984 & 0.9992 & 0.9988\\
+Clase 1 & 0.9920 & 1.0000 & 0.9960\\
+Clase 2 & 1.0000 & 0.9771 & 0.9884\\
+\end{tabularx}
+\endgroup
+\par\medskip
+\small F1 macro \textbf{0.9944} (IC 95\% [0.989, 0.998])\quad Accuracy \textbf{0.9969}\quad AUC macro 0.99997\quad 6 errores en 1{,}934 granos\quad Referencia (clase mayoritaria): F1 macro 0.258.
+\vfill\raggedleft{\tiny Presenta: Luis Ángel Martínez González}
+\note{2:25 a 2:40 (Luis Ángel Martínez González). En prueba, la red obtiene F1 macro de cero punto novecientos noventa y cuatro, con seis errores en mil novecientos treinta y cuatro granos. Un modelo que siempre predice la clase mayoritaria obtiene cero punto veintiséis.}
 \end{frame}
 \begin{frame}{Ventajas y áreas de mejora}
 \begin{columns}[T]\begin{column}{0.5\textwidth}
@@ -159,6 +194,7 @@ F1 macro \textbf{0.9944}\quad Accuracy \textbf{0.9969}\quad AUC macro 0.99997\\
 \item Flujo reproducible con semilla 67.
 \item Ruido y extremos tratados sin perder filas.
 \item Selección sin usar test y con variación estimada.
+\item Intervalos de confianza y comparación estadística entre candidatos.
 \end{itemize}
 \end{column}\begin{column}{0.5\textwidth}
 \textbf{Áreas de mejora}
@@ -166,16 +202,35 @@ F1 macro \textbf{0.9944}\quad Accuracy \textbf{0.9969}\quad AUC macro 0.99997\\
 \item Las clases salen de DBSCAN con las mismas variables: un modelo lineal casi iguala a la red (F1 0.988).
 \item Validar con una etiqueta externa.
 \item El 33\% de los puntos se etiquetó por cercanía.
+\item Probar otros valores de $\varepsilon$ y MinPts y medir la estabilidad de los grupos.
 \end{itemize}
 \end{column}\end{columns}
-\note{2:40 a 2:55. Las ventajas son un flujo reproducible y una selección sin usar la prueba. La principal área de mejora es que las clases salen de DBSCAN con las mismas variables, por eso un modelo lineal casi iguala a la red. Falta validar con una etiqueta externa.}
+\vfill\raggedleft{\tiny Presenta: Luis Ángel Martínez González}
+\note{2:40 a 2:55 (Luis Ángel Martínez González). Las ventajas son un flujo reproducible y una selección sin usar la prueba. La principal área de mejora es que las clases salen de DBSCAN con las mismas variables, por eso un modelo lineal casi iguala a la red. Falta validar con una etiqueta externa.}
 \end{frame}
-\begin{frame}{Entregables}
+\begin{frame}{Entregables y equipo}
 \small
 \begin{itemize}
 \item Informe en PDF y código en el ZIP: \texttt{preprocesameinto.py}, \texttt{muestreo.py}, \texttt{entrenamiento.py}, notebooks 00 a 04.
+\item Repositorio: \url{https://github.com/EDGR2005/mineria-datos-2do-parcial}
 \item Video: \EnlaceVideo
 \end{itemize}
+\vspace{2mm}
+\par\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{grisclaro}{grismedio}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\rowcolor{negro} \color{white}\bfseries Integrante & \color{white}\bfseries Matrícula & \color{white}\bfseries Presenta\\
+Gabriel Pérez Aguilar & 202364686 & Datos y preprocesamiento\\
+José Eduardo García Rojas & 202361892 & DBSCAN: ruido y clases\\
+Stefano Mijangos Martínez & 202363738 & Muestreo, hiperparámetros y experimentos\\
+Luis Ángel Martínez González & 202363322 & Resultados y conclusiones\\
+\end{tabularx}
+\endgroup
+\par\medskip
 \note{Cierre. Gracias.}
 \end{frame}
 \end{document}
