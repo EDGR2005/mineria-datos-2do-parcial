@@ -44,9 +44,7 @@ def slide(titulo, cuerpo, narracion, tiempo):
 
 slide("Clasificación con RNA de los grupos de DBSCAN",
       r"""\vspace{3mm}
-{\huge\bfseries Una red neuronal que reproduce\\[2mm]los grupos que encuentra DBSCAN}\par\vspace{5mm}
-Base de """ + n(N_RAW) + r""" granos, 16 variables geométricas.\par\vspace{3mm}
-\small Preprocesamiento \quad Muestreo \quad Hiperparámetros \quad Experimentos
+{\huge\bfseries Una red neuronal que reproduce\\[2mm]los grupos que encuentra DBSCAN}\par
 \vfill\footnotesize Gabriel Pérez Aguilar (202364686)\quad José Eduardo García Rojas (202361892)\\Stefano Mijangos Martínez (202363738)\quad Luis Ángel Martínez González (202363322)\\BUAP\quad\FechaEntrega""",
       "Hola, somos Gabriel Pérez, José Eduardo García, Stefano Mijangos y Luis Ángel Martínez. Presentamos una red neuronal que clasifica los grupos que encuentra DBSCAN en una base de granos.",
       "0:00 a 0:08")
